@@ -81,11 +81,13 @@
 
 | 类别 | 示例 |
 | --- | --- |
-| 关键字 | `if/elif/else`、`for/while`、`def/class/interface/enum`、`async/await/go/defer/select/chan` 等 |
+| 关键字 | `if/elif/else`、`for/while`、`def/class/interface/enum`、`async/await/go/defer/select/chan`、`xen_cmd` 等 |
 | 类型关键字 | `concept`、`constexpr`、`implements`、`satisfies`、`instanceof`、`as` |
 | 常量 | `True`、`False`、`None` |
 | 内置函数 | `print`、`len`、`eval`、`exec`、`compile`、`map`、`filter` 等（后跟 `(` 才高亮）|
+| 内置模块 | 41 个内置模块名（基础 `sys`/`os`/`math`/`cmd`…，满血库 `hashlib`/`pathlib`/`sql`/`registry`，能力层 `peg`/`quote`/`cordis`/`util`/`proxy`/`buildgraph`/`sourcemap` 等） |
 | 内置类型 | `int`、`float`、`str`、`bool`、`list`、`dict`、`set`、`tuple`、`range`、`object` |
+| 异常类型 | 22 个内建异常类（含 `UnboundLocalError`） |
 | 字符串 | `"..."`、`'...'`、`"""..."""`、`'''...'''`、`f"..."`、`r"..."` 及转义 |
 | 数字 | `0xFF`、`0o17`、`0b1010`、`1_000`、`1.5`、`1e10` |
 | 运算符 | `+ - * / % ** // << >> == != <= >= := ->` 及增强赋值 |
@@ -96,7 +98,7 @@
 
 两套文件在提交前均通过静态校验：
 
-- **TextMate**：JSON 解析通过，27 个 repository 规则、41 条正则均可编译，所有 `include` 引用有效。
+- **TextMate**：JSON 解析通过，28 个 repository 规则、全部正则均可编译，所有 `include` 引用有效。
 - **MT**：结构括号配对、`styles` 风格引用、`defines`/`include()` 引用均有效；`/.../` 正则内的 `/` 已按规范转义为 `\/`。
 - 注意 MT 的两种 include：`include("name")` 是**函数**，返回 defines 中的**正则片段**（写在 `match:` 里）；`{include: "name"}` 是**匹配器**，只能引用 defines 中的**匹配器定义**。
 

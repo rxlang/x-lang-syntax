@@ -12,6 +12,7 @@
     { "include": "#type-keywords" },
     { "include": "#exception-types" },
     { "include": "#builtin-functions" },
+    { "include": "#builtin-modules" },
     { "include": "#dunder" },
     { "include": "#builtin-types" },
     { "include": "#definition-names" },
@@ -206,7 +207,7 @@
       "patterns": [
         {
           "name": "storage.type.xlang",
-          "match": "\\b(def|class|interface|enum|concept|constexpr)\\b"
+          "match": "\\b(def|class|interface|enum|concept|constexpr|xen_cmd)\\b"
         },
         {
           "name": "keyword.operator.type.xlang",
@@ -218,9 +219,13 @@
       "name": "support.function.builtin.xlang",
       "match": "\\b(abs|all|any|bin|callable|chr|compile|delattr|dir|enumerate|eval|exec|filter|format|getattr|globals|hasattr|hash|hex|id|input|int|isinstance|issubclass|iter|len|locals|Lock|make|map|max|min|next|object|oct|open|ord|pow|print|repr|reversed|round|setattr|sleep1ms|sorted|sum|type|zip)\\b(?=\\s*\\()"
     },
+    "builtin-modules": {
+      "name": "support.module.builtin.xlang",
+      "match": "\\b(sys|os|os\\.path|math|json|time|random|re|argparse|ast|tokenize|cmd|hashlib|base64|binascii|uuid|urllib|urllib\\.parse|struct|csv|pathlib|collections|heapq|bisect|itertools|functools|statistics|string|textwrap|datetime|shutil|sql|registry|peg|quote|cordis|util|proxy|buildgraph|incremental|sourcemap)\\b"
+    },
     "exception-types": {
       "name": "support.class.exception.xlang",
-      "match": "\\b(Exception|ArithmeticError|ZeroDivisionError|OverflowError|LookupError|IndexError|KeyError|TypeError|ValueError|NameError|AttributeError|RuntimeError|NotImplementedError|RecursionError|AssertionError|OSError|IOError|ImportError|StopIteration|KeyboardInterrupt|SystemExit)\\b"
+      "match": "\\b(Exception|ArithmeticError|ZeroDivisionError|OverflowError|LookupError|IndexError|KeyError|TypeError|ValueError|NameError|UnboundLocalError|AttributeError|RuntimeError|NotImplementedError|RecursionError|AssertionError|OSError|IOError|ImportError|StopIteration|KeyboardInterrupt|SystemExit)\\b"
     },
     "builtin-types": {
       "name": "support.type.builtin.xlang",

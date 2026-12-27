@@ -9,6 +9,7 @@
     styles: [
         // keyword / keyword2 / type / string / number / operator 等为 MT 内置风格，直接使用
         "xBuiltin", #0B7A4B, #7EC8A0                  // 内置函数
+        "xModule",  #00695C, #80CBC4                  // 内置模块名（41 个）
         "xDeco",    #9C27B0, #CE93D8, @B              // 装饰器
         "xDefName", #6A1B9A, #B39DDB                  // 定义名（def/class...）
     ]
@@ -141,6 +142,19 @@
             0: "xBuiltin"
         }
 
+        // ---------- 内置模块名（41 个，与 x-lang 源码 isBuiltinModuleName 一致）----------
+        {match: /\b(os\.path|urllib\.parse)\b/, 0: "xModule"}
+        {
+            match: keywordsToRegex(
+                "sys os math json time random re argparse ast tokenize cmd"
+                "hashlib base64 binascii uuid urllib"
+                "struct csv pathlib collections heapq bisect"
+                "itertools functools statistics string textwrap datetime shutil"
+                "sql registry peg quote cordis util proxy buildgraph incremental sourcemap"
+            )
+            0: "xModule"
+        }
+
         // ---------- 内置类型 ----------
         {match: /\b(int|float|str|bool|list|dict|set|tuple|bytes|range|object)\b/, 0: "type"}
 
@@ -157,8 +171,9 @@
         {match: keywordsToRegex("try except finally raise"), 0: "keyword"}
         {match: keywordsToRegex("Exception ValueError TypeError NameError IndexError KeyError ZeroDivisionError RuntimeError AssertionError AttributeError OSError ImportError StopIteration ArithmeticError LookupError NotImplementedError OverflowError RecursionError KeyboardInterrupt SystemExit"), 0: "type"}
         // 声明与类型关键字
-        {match: keywordsToRegex("def class interface enum concept constexpr"), 0: "keyword2"}
+        {match: keywordsToRegex("def class interface enum concept constexpr xen_cmd"), 0: "keyword2"}
         {match: keywordsToRegex("implements satisfies instanceof Object"), 0: "keyword2"}
+        {match: keywordsToRegex("UnboundLocalError"), 0: "type"}
 
         // ---------- 类型注解 ----------
         {
