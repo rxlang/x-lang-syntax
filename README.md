@@ -87,7 +87,7 @@
 | 常量 | `True`、`False`、`None` |
 | 内置函数 | `print`、`len`、`eval`、`exec`、`compile`、`map`、`filter` 等（后跟 `(` 才高亮）|
 | 内置模块 | 45 个内置模块名（基础 `sys`/`os`/`os.path`/`system`/`math`/`cmd`…，满血库 `hashlib`/`pathlib`/`sql`/`registry`，内置原生库 `fiso`/`socket`/`openssl`，能力层 `peg`/`quote`/`cordis`/`util`/`proxy`/`buildgraph`/`sourcemap` 等） |
-| 内置类型 | `int`、`float`、`str`、`bool`、`list`、`dict`、`set`、`tuple`、`bytes`、`bytearray`、`range`、`object` |
+| 内置类型 | `int`、`float`、`str`、`bool`、`list`、`dict`、`set`、`tuple`、`bytes`、`bytearray`、`range`、`object`，以及类型描述名 `string`、`number`、`boolean`、`array`、`any`、`unknown`、`void`、`never`（支持 `Frag[]` / `list[Frag]` / `unknown[]` 泛型注解） |
 | 异常类型 | 24 个内建异常类（含 `UnboundLocalError`、`UnicodeError`、`UnicodeDecodeError`） |
 | 字符串 | `"..."`、`'...'`、`"""..."""`、`'''...'''`、`f"..."`、`r"..."`、`rf"..."` / `fr"..."`、反引号 `` `...` ``（含 `${...}` 时按模板字面量类型高亮）及转义 |
 | 数字 | `0xFF`、`0o17`、`0b1010`、`1_000`、`1.5`、`1e10` |

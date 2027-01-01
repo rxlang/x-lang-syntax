@@ -317,7 +317,7 @@
     },
     "builtin-types": {
       "name": "support.type.builtin.xlang",
-      "match": "\\b(int|float|str|bool|list|dict|set|tuple|bytes|bytearray|range|object)\\b"
+      "match": "\\b(int|float|str|bool|list|dict|set|tuple|bytes|bytearray|range|object|unknown|any|void|never|number|string|boolean|array)\\b"
     },
     "definition-names": {
       "patterns": [

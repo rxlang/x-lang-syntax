@@ -229,7 +229,7 @@
         }
 
         // ---------- 内置类型 ----------
-        {match: /\b(int|float|str|bool|list|dict|set|tuple|bytes|bytearray|range|object)\b/, 0: "type"}
+        {match: /\b(int|float|str|bool|list|dict|set|tuple|bytes|bytearray|range|object|unknown|any|void|never|number|string|boolean|array)\b/, 0: "type"}
 
         // ---------- 魔术名（__name__ / __file__ / __init__ ...）----------
         {match: /\b__[A-Za-z][A-Za-z0-9_]*__\b/, 0: "constant"}
