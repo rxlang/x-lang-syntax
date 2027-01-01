@@ -1,6 +1,6 @@
 // require MT >= 2.26.9
 // x-lang 语法高亮（MT 管理器）
-// 规则顺序遵循「更长/更具体在前」：三引号 > 单引号，f-string > raw > 普通字符串
+// 规则顺序遵循「更长/更具体在前」：三引号 > 单引号，f-string / rf-string > raw > 普通字符串，反引号单独成类
 {
     name: ["x-lang", ".x"]
     hide: false
@@ -9,7 +9,7 @@
     styles: [
         // keyword / keyword2 / type / string / number / operator 等为 MT 内置风格，直接使用
         "xBuiltin", #0B7A4B, #7EC8A0                  // 内置函数
-        "xModule",  #00695C, #80CBC4                  // 内置模块名（41 个）
+        "xModule",  #00695C, #80CBC4                  // 内置模块名（45 个）
         "xDeco",    #9C27B0, #CE93D8, @B              // 装饰器
         "xDefName", #6A1B9A, #B39DDB                  // 定义名（def/class...）
     ]
@@ -23,11 +23,80 @@
         // f-string 插值内部可再高亮的关键字
         "fexprKw": keywordsToRegex(
             "True False None and or not in is"
-            "int float str bool list dict set tuple"
+            "int float str bool list dict set tuple bytes bytearray"
         )
     ]
 
     contains: [
+
+        // ---------- 反引号字符串（普通文本；含 ${...} 时为模板字面量类型）----------
+        {
+            start: {match: /`/}
+            end: {match: /`/}
+            style: "string"
+            contains: [
+                {match: include("esc"), 0: "strEscape"}
+                {
+                    match: /\$\{([^{}]*)\}/
+                    0: "meta"
+                    1: {match: include("fexprKw"), 0: "constant"}
+                }
+            ]
+        }
+
+        // ---------- rf / fr 三引号字符串 ----------
+        {
+            start: {match: /\b(rf|fr|rF|Rf|RF|FR|fR|Fr)"""/}
+            end: {match: /"""/}
+            style: "string"
+            contains: [
+                {
+                    match: /\{([^{}]*)\}/
+                    0: "meta"
+                    1: {match: include("fexprKw"), 0: "constant"}
+                }
+            ]
+        }
+        {
+            start: {match: /\b(rf|fr|rF|Rf|RF|FR|fR|Fr)'''/}
+            end: {match: /'''/}
+            style: "string"
+            contains: [
+                {
+                    match: /\{([^{}]*)\}/
+                    0: "meta"
+                    1: {match: include("fexprKw"), 0: "constant"}
+                }
+            ]
+        }
+
+        // ---------- rf / fr 字符串（raw + 插值）----------
+        {
+            start: {match: /\b(rf|fr|rF|Rf|RF|FR|fR|Fr)"/}
+            end: {match: /"/}
+            style: "string"
+            contains: [
+                {
+                    match: /\{([^{}]*)\}/
+                    0: "meta"
+                    1: {match: include("fexprKw"), 0: "constant"}
+                    1: {match: /\d[\d_]*/, 0: "number"}
+                }
+            ]
+        }
+        {
+            start: {match: /\b(rf|fr|rF|Rf|RF|FR|fR|Fr)'/}
+            end: {match: /'/}
+            style: "string"
+            contains: [
+                {
+                    match: /\{([^{}]*)\}/
+                    0: "meta"
+                    1: {match: include("fexprKw"), 0: "constant"}
+                    1: {match: /\d[\d_]*/, 0: "number"}
+                }
+            ]
+        }
 
         // ---------- f-string（插值字符串），最长前缀优先 ----------
         {
@@ -117,6 +186,9 @@
             contains: [ {match: include("esc"), 0: "strEscape"} ]
         }
 
+        // ---------- 上下文关键字（仅语句起始，可继续作标识符）----------
+        {match: /(?m)^[ \t]*(macro|extend)\b/, 1: "keyword2"}
+
         // ---------- 装饰器 ----------
         {match: /(?m)^[ \t]*@[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*/, 0: "xDeco"}
 
@@ -142,21 +214,22 @@
             0: "xBuiltin"
         }
 
-        // ---------- 内置模块名（41 个，与 x-lang 源码 isBuiltinModuleName 一致）----------
+        // ---------- 内置模块名（45 个，与 x-lang 源码 isBuiltinModuleName 一致）----------
         {match: /\b(os\.path|urllib\.parse)\b/, 0: "xModule"}
         {
             match: keywordsToRegex(
-                "sys os math json time random re argparse ast tokenize cmd"
+                "sys os system math json time random re argparse ast tokenize cmd"
                 "hashlib base64 binascii uuid urllib"
                 "struct csv pathlib collections heapq bisect"
                 "itertools functools statistics string textwrap datetime shutil"
-                "sql registry peg quote cordis util proxy buildgraph incremental sourcemap"
+                "sql registry fiso socket openssl"
+                "peg quote cordis util proxy buildgraph incremental sourcemap"
             )
             0: "xModule"
         }
 
         // ---------- 内置类型 ----------
-        {match: /\b(int|float|str|bool|list|dict|set|tuple|bytes|range|object)\b/, 0: "type"}
+        {match: /\b(int|float|str|bool|list|dict|set|tuple|bytes|bytearray|range|object)\b/, 0: "type"}
 
         // ---------- 魔术名（__name__ / __file__ / __init__ ...）----------
         {match: /\b__[A-Za-z][A-Za-z0-9_]*__\b/, 0: "constant"}
@@ -169,7 +242,7 @@
         {match: keywordsToRegex("async await go defer select chan"), 0: "keyword"}
         // 异常处理
         {match: keywordsToRegex("try except finally raise"), 0: "keyword"}
-        {match: keywordsToRegex("Exception ValueError TypeError NameError IndexError KeyError ZeroDivisionError RuntimeError AssertionError AttributeError OSError ImportError StopIteration ArithmeticError LookupError NotImplementedError OverflowError RecursionError KeyboardInterrupt SystemExit"), 0: "type"}
+        {match: keywordsToRegex("Exception ValueError UnicodeError UnicodeDecodeError TypeError NameError IndexError KeyError ZeroDivisionError RuntimeError AssertionError AttributeError OSError ImportError StopIteration ArithmeticError LookupError NotImplementedError OverflowError RecursionError KeyboardInterrupt SystemExit"), 0: "type"}
         // 声明与类型关键字
         {match: keywordsToRegex("def class interface enum concept constexpr xen_cmd"), 0: "keyword2"}
         {match: keywordsToRegex("implements satisfies instanceof Object"), 0: "keyword2"}
@@ -189,6 +262,6 @@
         }
 
         // ---------- 运算符 ----------
-        {match: /<<=|>>=|\*\*=|\/\/=|==|!=|<=|>=|\*\*|\/\/|<<|>>|->|:=|\+=|-=|\*=|\/=|%=|&=|\|=|\^=|&&|\|\||[-+*\/%<>=!~&|^]/, 0: "operator"}
+        {match: /<<=|>>=|\*\*=|\/\/=|==|!=|<=|>=|\*\*|\/\/|<<|>>|->|:=|\+\+|--|<-|\?\.|\?\?|\?\[|\?\(|\+=|-=|\*=|\/=|%=|&=|\|=|\^=|&&|\|\||[-+*\/%<>=!~&|^?]/, 0: "operator"}
     ]
 }
