@@ -1,6 +1,7 @@
 // require MT >= 2.26.9
 // x-lang 语法高亮（MT 管理器）
 // 规则顺序遵循「更长/更具体在前」：三引号 > 单引号，f-string / rf-string > raw > 普通字符串，反引号单独成类
+// 同步表达式化语法：when / unless / until、管道 |>、extension / by、属性访问器、类型类、app 模块与模板插值
 {
     name: ["x-lang", ".x"]
     hide: false
@@ -9,7 +10,7 @@
     styles: [
         // keyword / keyword2 / type / string / number / operator 等为 MT 内置风格，直接使用
         "xBuiltin", #0B7A4B, #7EC8A0                  // 内置函数
-        "xModule",  #00695C, #80CBC4                  // 内置模块名（45 个）
+        "xModule",  #00695C, #80CBC4                  // 内置模块名（45 个 + app 内核模块）
         "xDeco",    #9C27B0, #CE93D8, @B              // 装饰器
         "xDefName", #6A1B9A, #B39DDB                  // 定义名（def/class...）
     ]
@@ -20,10 +21,11 @@
     defines: [
         // 字符串转义
         "esc": /\\(x[0-9A-Fa-f]{1,2}|u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{8}|[0-7]{1,3}|[abfnrtv\\'\"0])/
-        // f-string 插值内部可再高亮的关键字
+        // f-string / 模板插值内部可再高亮的关键字
         "fexprKw": keywordsToRegex(
-            "True False None and or not in is"
+            "True False None and or not in is if elif else when unless until"
             "int float str bool list dict set tuple bytes bytearray"
+            "ref reactive computed watch watch_effect create_app define_model"
         )
     ]
 
@@ -160,34 +162,81 @@
         {match: /\br"[^"\r\n]*"/, 0: "string"}
         {match: /\br'[^'\r\n]*'/, 0: "string"}
 
-        // ---------- 普通字符串（三引号优先）----------
+        // ---------- 普通字符串（三引号优先；含 Vue 模板 {{}} 插值与指令）----------
         {
             start: {match: /"""/}
             end: {match: /"""/}
             style: "string"
-            contains: [ {match: include("esc"), 0: "strEscape"} ]
+            contains: [
+                {match: include("esc"), 0: "strEscape"}
+                {
+                    match: /\{\{([^{}]*)\}\}/
+                    0: "meta"
+                    1: {match: include("fexprKw"), 0: "constant"}
+                }
+                {
+                    match: /([\s"'])((?:v-(?:if|else-if|else|for|show|model|bind|on|slot|html|text|pre|cloak|once)|[:@][A-Za-z_][\w.-]*))\b/
+                    2: "keyword2"
+                }
+            ]
         }
         {
             start: {match: /'''/}
             end: {match: /'''/}
             style: "string"
-            contains: [ {match: include("esc"), 0: "strEscape"} ]
+            contains: [
+                {match: include("esc"), 0: "strEscape"}
+                {
+                    match: /\{\{([^{}]*)\}\}/
+                    0: "meta"
+                    1: {match: include("fexprKw"), 0: "constant"}
+                }
+                {
+                    match: /([\s"'])((?:v-(?:if|else-if|else|for|show|model|bind|on|slot|html|text|pre|cloak|once)|[:@][A-Za-z_][\w.-]*))\b/
+                    2: "keyword2"
+                }
+            ]
         }
         {
             start: {match: /"/}
             end: {match: /"/}
             style: "string"
-            contains: [ {match: include("esc"), 0: "strEscape"} ]
+            contains: [
+                {match: include("esc"), 0: "strEscape"}
+                {
+                    match: /\{\{([^{}]*)\}\}/
+                    0: "meta"
+                    1: {match: include("fexprKw"), 0: "constant"}
+                }
+                {
+                    match: /([\s"'])((?:v-(?:if|else-if|else|for|show|model|bind|on|slot|html|text|pre|cloak|once)|[:@][A-Za-z_][\w.-]*))\b/
+                    2: "keyword2"
+                }
+            ]
         }
         {
             start: {match: /'/}
             end: {match: /'/}
             style: "string"
-            contains: [ {match: include("esc"), 0: "strEscape"} ]
+            contains: [
+                {match: include("esc"), 0: "strEscape"}
+                {
+                    match: /\{\{([^{}]*)\}\}/
+                    0: "meta"
+                    1: {match: include("fexprKw"), 0: "constant"}
+                }
+                {
+                    match: /([\s"'])((?:v-(?:if|else-if|else|for|show|model|bind|on|slot|html|text|pre|cloak|once)|[:@][A-Za-z_][\w.-]*))\b/
+                    2: "keyword2"
+                }
+            ]
         }
 
-        // ---------- 上下文关键字（仅语句起始，可继续作标识符）----------
-        {match: /(?m)^[ \t]*(macro|extend)\b/, 1: "keyword2"}
+        // ---------- 上下文关键字（仅语句起始/声明形态，可继续作标识符）----------
+        {match: /(?m)^[ \t]*extension\s+type\b/, 0: "keyword2"}
+        {match: /(?m)^[ \t]*(macro|extend|extension)\b/, 1: "keyword2"}
+        {match: /(?m)^[ \t]*(get|set|willSet|didSet|subscript)\b(?=\s*[(:]|\s*$)/, 1: "keyword2"}
+        {match: /\bclass\s+[A-Za-z_]\w*(?:\s*\([^)\r\n]*\))?\s+by\b/, 0: "keyword2"}
 
         // ---------- 装饰器 ----------
         {match: /(?m)^[ \t]*@[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*/, 0: "xDeco"}
@@ -195,7 +244,13 @@
         // ---------- 常量 ----------
         {match: /\b(True|False|None)\b/, 0: "constant"}
 
-        // ---------- 定义名：def / class / interface / enum / concept ----------
+        // ---------- 定义名：def / class / interface / enum / concept / extension type ----------
+        {
+            match: /\b(extension)\s+(type)\s+([A-Za-z_]\w*)/
+            1: "keyword2"
+            2: "keyword2"
+            3: "xDefName"
+        }
         {
             match: /\b(def|class|interface|enum|concept)\s+([A-Za-z_]\w*)/
             1: "keyword2"
@@ -210,9 +265,22 @@
                 "input int isinstance issubclass iter len locals Lock make map"
                 "max min next object oct open ord pow print repr reversed round"
                 "setattr sleep1ms sorted sum type zip"
+                "fmap ap bind pure then_"
             ) + /(?=\()/
             0: "xBuiltin"
         }
+
+        // ---------- app 内核模块与响应式函数 / 类型 ----------
+        {match: /\bimport\s+class\s+app\b/, 0: "xModule"}
+        {match: /\bapp(?=\s*\.)/, 0: "xModule"}
+        {
+            match: keywordsToRegex(
+                "ref reactive computed watch watch_effect watchEffect"
+                "create_app createApp define_model defineModel is_ref next_tick h"
+            ) + /(?=\()/
+            0: "xBuiltin"
+        }
+        {match: keywordsToRegex("Ref Computed Reactive VNode App Functor Applicative Monad"), 0: "type"}
 
         // ---------- 内置模块名（45 个，与 x-lang 源码 isBuiltinModuleName 一致）----------
         {match: /\b(os\.path|urllib\.parse)\b/, 0: "xModule"}
@@ -235,7 +303,7 @@
         {match: /\b__[A-Za-z][A-Za-z0-9_]*__\b/, 0: "constant"}
 
         // ---------- 关键字 ----------
-        {match: keywordsToRegex("if elif else match case switch"), 0: "keyword"}
+        {match: keywordsToRegex("if elif else match case switch when unless until"), 0: "keyword"}
         {match: keywordsToRegex("for while with break continue pass return yield"), 0: "keyword"}
         {match: keywordsToRegex("import from as global nonlocal lambda assert del"), 0: "keyword"}
         {match: keywordsToRegex("and or not in is"), 0: "keyword"}
@@ -248,7 +316,12 @@
         {match: keywordsToRegex("implements satisfies instanceof Object"), 0: "keyword2"}
         {match: keywordsToRegex("UnboundLocalError"), 0: "type"}
 
-        // ---------- 类型注解 ----------
+        // ---------- 类型注解（含接收者/函数类型）----------
+        {
+            match: /\b(as|satisfies)\s+((?:[A-Za-z_]\w*\.)?\([^)\r\n]*\)\s*->\s*[A-Za-z_][\w.\[\]|]*)/
+            1: "keyword2"
+            2: "type"
+        }
         {
             match: /\b(as|satisfies|implements)\s+([A-Za-z_][\w.\[\], |]*)/
             1: "keyword2"
@@ -262,6 +335,6 @@
         }
 
         // ---------- 运算符 ----------
-        {match: /<<=|>>=|\*\*=|\/\/=|==|!=|<=|>=|\*\*|\/\/|<<|>>|->|:=|\+\+|--|<-|\?\.|\?\?|\?\[|\?\(|\+=|-=|\*=|\/=|%=|&=|\|=|\^=|&&|\|\||[-+*\/%<>=!~&|^?]/, 0: "operator"}
+        {match: /<<=|>>=|\*\*=|\/\/=|==|!=|<=|>=|\*\*|\/\/|<<|>>|->|:=|\+\+|--|<-|\?\.|\?\?|\?\[|\?\(|\+=|-=|\*=|\/=|%=|&=|\|=|\^=|\|>|&&|\|\||[-+*\/%<>=!~&|^?]/, 0: "operator"}
     ]
 }

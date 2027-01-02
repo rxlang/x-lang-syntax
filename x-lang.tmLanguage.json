@@ -7,6 +7,8 @@
     { "include": "#comments" },
     { "include": "#decorators" },
     { "include": "#contextual-keywords" },
+    { "include": "#app-module" },
+    { "include": "#typeclasses" },
     { "include": "#strings" },
     { "include": "#constants" },
     { "include": "#keywords" },
@@ -46,11 +48,67 @@
     "contextual-keywords": {
       "patterns": [
         {
+          "match": "^[ \\t]*(extension)\\s+(type)\\b",
+          "captures": {
+            "1": { "name": "storage.type.xlang" },
+            "2": { "name": "storage.type.xlang" }
+          }
+        },
+        {
           "name": "storage.type.contextual.xlang",
-          "match": "^[ \\t]*(macro|extend)(?=\\s+[A-Za-z_])",
+          "match": "^[ \\t]*(macro|extend|extension)(?=\\s+[A-Za-z_])",
           "captures": {
             "1": { "name": "storage.type.xlang" }
           }
+        },
+        {
+          "match": "^[ \\t]*(get|set|willSet|didSet|subscript)\\b(?=\\s*[(:]|\\s*$)",
+          "captures": {
+            "1": { "name": "storage.modifier.xlang" }
+          }
+        },
+        {
+          "match": "\\b(class)\\s+[A-Za-z_]\\w*(?:\\s*\\([^)\\n]*\\))?\\s+(by)\\b",
+          "captures": {
+            "1": { "name": "storage.type.xlang" },
+            "2": { "name": "storage.modifier.xlang" }
+          }
+        }
+      ]
+    },
+    "app-module": {
+      "patterns": [
+        {
+          "match": "\\b(import)\\s+(class)\\s+(app)\\b",
+          "captures": {
+            "1": { "name": "keyword.control.import.xlang" },
+            "2": { "name": "storage.type.xlang" },
+            "3": { "name": "support.module.builtin.xlang" }
+          }
+        },
+        {
+          "name": "support.module.builtin.xlang",
+          "match": "\\bapp(?=\\s*\\.)"
+        },
+        {
+          "name": "support.function.app.xlang",
+          "match": "\\b(ref|reactive|computed|watch|watch_effect|watchEffect|create_app|createApp|define_model|defineModel|is_ref|next_tick|h)\\b(?=\\s*\\()"
+        },
+        {
+          "name": "support.class.app.xlang",
+          "match": "\\b(Ref|Computed|Reactive|VNode|App)\\b"
+        }
+      ]
+    },
+    "typeclasses": {
+      "patterns": [
+        {
+          "name": "support.class.typeclass.xlang",
+          "match": "\\b(Functor|Applicative|Monad)\\b"
+        },
+        {
+          "name": "support.function.typeclass.xlang",
+          "match": "\\b(fmap|ap|bind|pure|then_)\\b(?=\\s*\\()"
         }
       ]
     },
@@ -77,6 +135,8 @@
             { "include": "#constants" },
             { "include": "#keywords" },
             { "include": "#type-keywords" },
+            { "include": "#app-module" },
+            { "include": "#typeclasses" },
             { "include": "#builtin-types" },
             { "include": "#exception-types" },
             { "include": "#numbers" },
@@ -152,6 +212,27 @@
         }
       ]
     },
+    "vue-interpolation": {
+      "name": "meta.embedded.expression.vue.xlang",
+      "begin": "\\{\\{",
+      "end": "\\}\\}",
+      "beginCaptures": { "0": { "name": "punctuation.section.embedded.begin.xlang" } },
+      "endCaptures": { "0": { "name": "punctuation.section.embedded.end.xlang" } },
+      "patterns": [
+        { "include": "#constants" },
+        { "include": "#app-module" },
+        { "include": "#typeclasses" },
+        { "include": "#keywords" },
+        { "include": "#builtin-functions" },
+        { "include": "#builtin-types" },
+        { "include": "#numbers" },
+        { "include": "#operators" }
+      ]
+    },
+    "template-directives": {
+      "name": "entity.other.attribute-name.template.xlang",
+      "match": "(?<=[\\s\"'])(v-(?:if|else-if|else|for|show|model|bind|on|slot|html|text|pre|cloak|once)|[:@][A-Za-z_][\\w.-]*)\\b"
+    },
     "fstring-interpolation": {
       "patterns": [
         {
@@ -163,6 +244,8 @@
           "patterns": [
             { "include": "#constants" },
             { "include": "#keywords" },
+            { "include": "#app-module" },
+            { "include": "#typeclasses" },
             { "include": "#builtin-functions" },
             { "include": "#builtin-types" },
             { "include": "#numbers" },
@@ -229,7 +312,11 @@
       "end": "\"\"\"",
       "beginCaptures": { "0": { "name": "punctuation.definition.string.begin.xlang" } },
       "endCaptures": { "0": { "name": "punctuation.definition.string.end.xlang" } },
-      "patterns": [ { "include": "#string-escapes" } ]
+      "patterns": [
+        { "include": "#string-escapes" },
+        { "include": "#vue-interpolation" },
+        { "include": "#template-directives" }
+      ]
     },
     "string-triple-single": {
       "name": "string.quoted.triple.single.xlang",
@@ -237,7 +324,11 @@
       "end": "'''",
       "beginCaptures": { "0": { "name": "punctuation.definition.string.begin.xlang" } },
       "endCaptures": { "0": { "name": "punctuation.definition.string.end.xlang" } },
-      "patterns": [ { "include": "#string-escapes" } ]
+      "patterns": [
+        { "include": "#string-escapes" },
+        { "include": "#vue-interpolation" },
+        { "include": "#template-directives" }
+      ]
     },
     "string-double": {
       "name": "string.quoted.double.xlang",
@@ -245,7 +336,11 @@
       "end": "\"",
       "beginCaptures": { "0": { "name": "punctuation.definition.string.begin.xlang" } },
       "endCaptures": { "0": { "name": "punctuation.definition.string.end.xlang" } },
-      "patterns": [ { "include": "#string-escapes" } ]
+      "patterns": [
+        { "include": "#string-escapes" },
+        { "include": "#vue-interpolation" },
+        { "include": "#template-directives" }
+      ]
     },
     "string-single": {
       "name": "string.quoted.single.xlang",
@@ -253,7 +348,11 @@
       "end": "'",
       "beginCaptures": { "0": { "name": "punctuation.definition.string.begin.xlang" } },
       "endCaptures": { "0": { "name": "punctuation.definition.string.end.xlang" } },
-      "patterns": [ { "include": "#string-escapes" } ]
+      "patterns": [
+        { "include": "#string-escapes" },
+        { "include": "#vue-interpolation" },
+        { "include": "#template-directives" }
+      ]
     },
     "constants": {
       "name": "constant.language.xlang",
@@ -267,7 +366,7 @@
         },
         {
           "name": "keyword.control.conditional.xlang",
-          "match": "\\b(if|elif|else|match|case|switch)\\b"
+          "match": "\\b(if|elif|else|match|case|switch|when|unless|until)\\b"
         },
         {
           "name": "keyword.control.loop.xlang",
@@ -322,6 +421,14 @@
     "definition-names": {
       "patterns": [
         {
+          "match": "\\b(extension)\\s+(type)\\s+([A-Za-z_]\\w*)",
+          "captures": {
+            "1": { "name": "storage.type.xlang" },
+            "2": { "name": "storage.type.xlang" },
+            "3": { "name": "entity.name.type.xlang" }
+          }
+        },
+        {
           "match": "\\b(def|class|interface|enum|concept)\\s+([A-Za-z_]\\w*)",
           "captures": {
             "1": { "name": "storage.type.xlang" },
@@ -331,8 +438,16 @@
       ]
     },
     "annotations": {
-      "name": "meta.annotation.xlang",
-      "match": "\\b(as|satisfies|implements)\\s+([A-Za-z_][\\w.\\[\\], |]*)"
+      "patterns": [
+        {
+          "name": "meta.annotation.xlang",
+          "match": "\\b(as|satisfies)\\s+((?:[A-Za-z_]\\w*\\.)?\\([^)\\n]*\\)\\s*->\\s*[A-Za-z_][\\w.\\[\\]|]*)"
+        },
+        {
+          "name": "meta.annotation.xlang",
+          "match": "\\b(as|satisfies|implements)\\s+([A-Za-z_][\\w.\\[\\], |]*)"
+        }
+      ]
     },
     "numbers": {
       "patterns": [
@@ -348,7 +463,7 @@
     },
     "operators": {
       "name": "keyword.operator.xlang",
-      "match": "(<<=|>>=|\\*\\*=|//=|==|!=|<=|>=|\\*\\*|//|<<|>>|->|:=|\\+\\+|--|<-|\\?\\.|\\?\\?|\\?\\[|\\?\\(|\\+=|-=|\\*=|/=|%=|&=|\\|=|\\^=|&&|\\|\\||[-+*/%<>=!~&|^?])"
+      "match": "(<<=|>>=|\\*\\*=|//=|==|!=|<=|>=|\\*\\*|//|<<|>>|->|:=|\\+\\+|--|<-|\\?\\.|\\?\\?|\\?\\[|\\?\\(|\\+=|-=|\\*=|/=|%=|&=|\\|=|\\^=|\\|>|&&|\\|\\||[-+*/%<>=!~&|^?])"
     },
     "punctuation": {
       "patterns": [
